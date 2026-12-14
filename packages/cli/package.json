@@ -49,7 +49,7 @@
   ],
   "dependencies": {
     "@reaatech/mcp-schema-evolution": "workspace:*",
-    "commander": "^15.0.0"
+    "commander": "^15.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.1.0",
