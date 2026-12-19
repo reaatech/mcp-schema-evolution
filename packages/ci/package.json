@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/mcp-schema-evolution-ci",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "CI/CD integrations for MCP schema evolution",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
