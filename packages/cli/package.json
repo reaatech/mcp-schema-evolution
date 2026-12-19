@@ -17,12 +17,14 @@
   "bin": {
     "mcp-evolution": "./dist/index.js"
   },
-  "main": "./dist/index.js",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
     }
   },
   "files": [
@@ -31,12 +33,15 @@
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
-    "build": "tsc",
+    "build": "tsup",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "pnpm build"
+    "clean": "rm -rf dist"
   },
   "keywords": [
     "mcp",
@@ -49,11 +54,12 @@
   ],
   "dependencies": {
     "@reaatech/mcp-schema-evolution": "workspace:*",
-    "commander": "^15.0.0"
+    "commander": "^15.1.0"
   },
   "devDependencies": {
-    "@types/node": "^26.1.0",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.10"
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2"
   }
 }

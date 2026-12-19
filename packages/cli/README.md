@@ -52,15 +52,15 @@ Compares two tool snapshot JSON files and reports detected schema changes.
 
 **Arguments:**
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `<old>` | Yes | Path to the old tool snapshot JSON file |
-| `<new>` | Yes | Path to the new tool snapshot JSON file |
+| Argument | Required | Description                             |
+| -------- | -------- | --------------------------------------- |
+| `<old>`  | Yes      | Path to the old tool snapshot JSON file |
+| `<new>`  | Yes      | Path to the new tool snapshot JSON file |
 
 **Options:**
 
-| Flag | Type | Default | Description |
-|------|------|---------|-------------|
+| Flag     | Type               | Default | Description                             |
+| -------- | ------------------ | ------- | --------------------------------------- |
 | `--json` | boolean (presence) | `false` | Output results as machine-readable JSON |
 
 ### Output Formats
@@ -118,10 +118,10 @@ Error output in JSON mode:
 
 ### Exit Codes
 
-| Code | Meaning |
-|------|---------|
-| `0` | No breaking changes detected (0 changes or only non-breaking changes) |
-| `1` | Breaking changes detected, or an error occurred (file not found, invalid JSON, etc.) |
+| Code | Meaning                                                                              |
+| ---- | ------------------------------------------------------------------------------------ |
+| `0`  | No breaking changes detected (0 changes or only non-breaking changes)                |
+| `1`  | Breaking changes detected, or an error occurred (file not found, invalid JSON, etc.) |
 
 In JSON mode, exit code 1 is returned if any change has `type: "breaking"`, even when `ok` is `true`.
 
@@ -150,13 +150,13 @@ Each tool must have a `name` (string) and an `inputSchema` with a `type` (string
 
 ### Error Messages
 
-| Error Code | Message |
-|------------|---------|
-| `FILE_READ_ERROR` | File not found or cannot be read |
-| `JSON_PARSE_ERROR` | File contains invalid JSON |
-| `INVALID_FORMAT` | Root element is not an array |
-| `INVALID_TOOL` | An element does not match the expected Tool shape |
-| `DIFF_ERROR` | Internal error during schema comparison |
+| Error Code         | Message                                           |
+| ------------------ | ------------------------------------------------- |
+| `FILE_READ_ERROR`  | File not found or cannot be read                  |
+| `JSON_PARSE_ERROR` | File contains invalid JSON                        |
+| `INVALID_FORMAT`   | Root element is not an array                      |
+| `INVALID_TOOL`     | An element does not match the expected Tool shape |
+| `DIFF_ERROR`       | Internal error during schema comparison           |
 
 ## CI Integration
 

@@ -11,7 +11,11 @@ Track deprecated fields and tools with sunset timelines, and warn when deprecate
 Deprecations live in a sidecar file (`tools.deprecations.json`), not in the Tool definition itself, since the MCP spec has no deprecation field.
 
 ```typescript
-import { loadDeprecations, checkDeprecation, isSunsetReached } from '@reaatech/mcp-schema-evolution';
+import {
+  loadDeprecations,
+  checkDeprecation,
+  isSunsetReached,
+} from '@reaatech/mcp-schema-evolution';
 
 const deprecations = loadDeprecations('./tools.deprecations.json');
 
@@ -21,7 +25,7 @@ const warnings = checkDeprecation(
     toolName: 'search',
     args: { query: 'hello' },
   },
-  deprecations
+  deprecations,
 );
 
 // warnings => [{ fieldPath: 'query', message: 'Use "q" instead', daysRemaining: 45 }]

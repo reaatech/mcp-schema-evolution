@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { classifyChange, diffToolSnapshots } from './diff.js';
 import type { DetectedChange, Tool } from './types.js';
@@ -65,7 +65,7 @@ describe('diffToolSnapshots property-based', () => {
   it('never reports changes for identical snapshots', () => {
     fc.assert(
       fc.property(
-        fc.array(
+        fc.uniqueArray(
           fc.record({
             name: fc.string({ minLength: 1, maxLength: 20 }),
             fields: fc.array(
@@ -75,7 +75,7 @@ describe('diffToolSnapshots property-based', () => {
               }),
             ),
           }),
-          { minLength: 0, maxLength: 5 },
+          { minLength: 0, maxLength: 5, selector: (tool) => tool.name },
         ),
         (tools) => {
           const snapshot: Tool[] = tools.map((t) =>

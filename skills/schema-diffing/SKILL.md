@@ -59,9 +59,9 @@ it('should always detect a removed required field as breaking', () => {
       const result = diffToolSnapshots([tool], [modified]);
       expect(
         result.ok &&
-          result.value.some((c) => c.type === 'breaking' && c.category === 'field_removed')
+          result.value.some((c) => c.type === 'breaking' && c.category === 'field_removed'),
       ).toBe(true);
-    })
+    }),
   );
 });
 ```

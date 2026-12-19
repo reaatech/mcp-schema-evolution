@@ -21,6 +21,27 @@ function isTool(value: unknown): value is Tool {
   return typeof schema.type === 'string';
 }
 
+function findDuplicateToolName(tools: Tool[]): string | undefined {
+  const names = new Set<string>();
+  for (const tool of tools) {
+    if (names.has(tool.name)) return tool.name;
+    names.add(tool.name);
+  }
+  return undefined;
+}
+
+function duplicateToolError(name: string, path?: string): Result<never> {
+  return {
+    ok: false,
+    error: new EvolutionError({
+      code: 'INVALID_TOOL',
+      message: `Duplicate tool name "${name}"${path ? ` in ${path}` : ''}`,
+      ...(path ? { path } : {}),
+      suggestion: 'Each tool name must be unique within a snapshot.',
+    }),
+  };
+}
+
 function validateToolArray(parsed: unknown, path: string): Result<Tool[]> {
   if (!Array.isArray(parsed)) {
     return {
@@ -34,7 +55,7 @@ function validateToolArray(parsed: unknown, path: string): Result<Tool[]> {
     };
   }
 
-  const invalidIndex = (parsed as unknown[]).findIndex((item) => !isTool(item));
+  const invalidIndex = parsed.findIndex((item) => !isTool(item));
   if (invalidIndex !== -1) {
     return {
       ok: false,
@@ -48,7 +69,11 @@ function validateToolArray(parsed: unknown, path: string): Result<Tool[]> {
     };
   }
 
-  return { ok: true, value: parsed as Tool[] };
+  const tools = parsed as Tool[];
+  const duplicate = findDuplicateToolName(tools);
+  if (duplicate !== undefined) return duplicateToolError(duplicate, path);
+
+  return { ok: true, value: tools };
 }
 
 interface JSONSchemaProperty {
@@ -176,6 +201,11 @@ export function diffToolSnapshots(
   options?: DiffOptions,
 ): Result<SchemaChange[]> {
   try {
+    const duplicateOld = findDuplicateToolName(oldTools);
+    if (duplicateOld !== undefined) return duplicateToolError(duplicateOld);
+    const duplicateNew = findDuplicateToolName(newTools);
+    if (duplicateNew !== undefined) return duplicateToolError(duplicateNew);
+
     const changes: SchemaChange[] = [];
 
     const oldMap = new Map(oldTools.map((t) => [t.name, t]));
@@ -448,7 +478,14 @@ function diffProperty(
     const newEntries = newNested ?? {};
     const nestedPath = `${basePath}.properties`;
 
-    const nestedChanges = diffNestedProperties(toolName, nestedPath, oldEntries, newEntries);
+    const nestedChanges = diffNestedProperties(
+      toolName,
+      nestedPath,
+      oldEntries,
+      newEntries,
+      new Set(oldProp.required ?? []),
+      new Set(newProp.required ?? []),
+    );
     changes.push(...nestedChanges);
   }
 
@@ -467,6 +504,17 @@ function diffProperty(
       nestedPath,
     );
     changes.push(...itemChanges);
+  } else if (oldItems !== newItems) {
+    const detected: DetectedChange = {
+      category: 'constraint_changed',
+      toolName,
+      path: `${basePath}.items`,
+      description: `Array item schema for "${fieldName}" ${oldItems ? 'was removed' : 'was added'}`,
+      oldValue: oldItems,
+      newValue: newItems,
+      constraintName: 'items',
+    };
+    changes.push(classifyChange(detected));
   }
 
   return changes;
@@ -477,6 +525,8 @@ function diffNestedProperties(
   basePath: string,
   oldProps: Record<string, JSONSchemaProperty>,
   newProps: Record<string, JSONSchemaProperty>,
+  oldRequired: Set<string>,
+  newRequired: Set<string>,
 ): SchemaChange[] {
   const changes: SchemaChange[] = [];
   const oldKeys = new Set(Object.keys(oldProps));
@@ -503,6 +553,7 @@ function diffNestedProperties(
         path: `${basePath}.${key}`,
         description: `Nested field "${key}" was added to "${toolName}"`,
         newValue: newProps[key],
+        required: newRequired.has(key),
       };
       changes.push(classifyChange(detected));
     }
@@ -513,7 +564,15 @@ function diffNestedProperties(
     const newProp = newProps[key];
     if (oldProp && newProp && newKeys.has(key)) {
       changes.push(
-        ...diffProperty(toolName, key, oldProp, newProp, false, false, `${basePath}.${key}`),
+        ...diffProperty(
+          toolName,
+          key,
+          oldProp,
+          newProp,
+          oldRequired.has(key),
+          newRequired.has(key),
+          `${basePath}.${key}`,
+        ),
       );
     }
   }
@@ -659,6 +718,16 @@ function isConstraintTightened(
   oldValue: unknown,
   newValue: unknown,
 ): boolean {
+  if (constraintName === 'items') {
+    return oldValue === undefined && newValue !== undefined;
+  }
+
+  if (constraintName === 'enum' && Array.isArray(oldValue) && Array.isArray(newValue)) {
+    return oldValue.some(
+      (candidate) => !newValue.some((newCandidate) => deepEqual(newCandidate, candidate)),
+    );
+  }
+
   if (typeof oldValue === 'number' && typeof newValue === 'number') {
     if (oldValue === newValue) return false;
 
@@ -674,10 +743,6 @@ function isConstraintTightened(
       default:
         return false;
     }
-  }
-
-  if (Array.isArray(oldValue) && Array.isArray(newValue)) {
-    return (newValue as unknown[]).length < (oldValue as unknown[]).length;
   }
 
   return !deepEqual(oldValue, newValue);
@@ -730,17 +795,27 @@ export function detectFieldRenames(
   const removedFields = oldFields.filter((f) => !newFields.includes(f));
   const addedFields = newFields.filter((f) => !oldFields.includes(f));
 
+  const candidates: FieldRename[] = [];
   for (const removed of removedFields) {
     const oldProp = oldProps[removed] as JSONSchemaProperty;
 
     for (const added of addedFields) {
       const newProp = newProps[added] as JSONSchemaProperty;
-
       const confidence = calculateSimilarity(oldProp, newProp);
       if (confidence >= threshold) {
-        renames.push({ from: removed, to: added, confidence });
+        candidates.push({ from: removed, to: added, confidence });
       }
     }
+  }
+
+  candidates.sort((a, b) => b.confidence - a.confidence);
+  const usedOld = new Set<string>();
+  const usedNew = new Set<string>();
+  for (const candidate of candidates) {
+    if (usedOld.has(candidate.from) || usedNew.has(candidate.to)) continue;
+    usedOld.add(candidate.from);
+    usedNew.add(candidate.to);
+    renames.push(candidate);
   }
 
   return renames;
