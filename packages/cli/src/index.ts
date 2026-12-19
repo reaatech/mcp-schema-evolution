@@ -1,11 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
 import { Command } from 'commander';
+import pkg from '../package.json' with { type: 'json' };
 import { runDiff } from './commands/diff.js';
-
-const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8')) as {
-  version: string;
-};
 
 const program = new Command();
 

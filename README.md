@@ -60,20 +60,20 @@ pnpm check
 ### Library API
 
 ```typescript
-import { diffToolSnapshots, loadToolsFromFile } from "@reaatech/mcp-schema-evolution";
+import { diffToolSnapshots, loadToolsFromFile } from '@reaatech/mcp-schema-evolution';
 
-const v1 = loadToolsFromFile("snapshots/v1.json");
-const v2 = loadToolsFromFile("snapshots/v2.json");
+const v1 = loadToolsFromFile('snapshots/v1.json');
+const v2 = loadToolsFromFile('snapshots/v2.json');
 
 if (v1.ok && v2.ok) {
   const result = diffToolSnapshots(v1.value, v2.value);
 
   if (result.ok) {
-    const breaking = result.value.filter((c) => c.type === "breaking");
-    const nonBreaking = result.value.filter((c) => c.type === "non-breaking");
+    const breaking = result.value.filter((c) => c.type === 'breaking');
+    const nonBreaking = result.value.filter((c) => c.type === 'non-breaking');
 
     console.log(
-      `${result.value.length} changes: ${breaking.length} breaking, ${nonBreaking.length} non-breaking`
+      `${result.value.length} changes: ${breaking.length} breaking, ${nonBreaking.length} non-breaking`,
     );
 
     for (const change of result.value) {
@@ -100,49 +100,49 @@ npx mcp-evolution-ci --base snapshots/base.json --head snapshots/head.json --for
 ```
 
 ```typescript
-import { validateSnapshot, formatReport } from "@reaatech/mcp-schema-evolution-ci";
+import { validateSnapshot, formatReport } from '@reaatech/mcp-schema-evolution-ci';
 
 const result = validateSnapshot({
-  baseSnapshot: "snapshots/base.json",
-  headSnapshot: "snapshots/head.json",
-  policy: { failOnBreaking: true, acknowledgmentFile: ".schema-breaking-allowed" },
+  baseSnapshot: 'snapshots/base.json',
+  headSnapshot: 'snapshots/head.json',
+  policy: { failOnBreaking: true, acknowledgmentFile: '.schema-breaking-allowed' },
 });
 
 if (!result.ok) {
-  console.log(formatReport(result, { format: "github-markdown" }));
+  console.log(formatReport(result, { format: 'github-markdown' }));
   process.exit(1);
 }
 ```
 
 ## Packages
 
-| Package | Description |
-| ------- | ----------- |
-| [`@reaatech/mcp-schema-evolution`](./packages/core) | Schema diffing, change classification, field rename detection |
-| [`@reaatech/mcp-schema-evolution-cli`](./packages/cli) | `mcp-evolution` command-line interface |
-| [`@reaatech/mcp-schema-evolution-ci`](./packages/ci) | CI validation with acknowledgment-based policy enforcement |
+| Package                                                | Description                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| [`@reaatech/mcp-schema-evolution`](./packages/core)    | Schema diffing, change classification, field rename detection |
+| [`@reaatech/mcp-schema-evolution-cli`](./packages/cli) | `mcp-evolution` command-line interface                        |
+| [`@reaatech/mcp-schema-evolution-ci`](./packages/ci)   | CI validation with acknowledgment-based policy enforcement    |
 
 ## Change Classification Reference
 
-| Change | Classification | Severity |
-| ------ | -------------- | -------- |
-| Removing a tool | `breaking` | `high` |
-| Removing a required field | `breaking` | `high` |
-| Adding a required field (no default) | `breaking` | `high` |
-| Renaming a field (without wrapper) | `breaking` | `high` |
-| Narrowing a type (`string` → `integer`) | `breaking` | `high` |
-| Tightening constraints (`minLength` increased) | `breaking` | `high` |
-| Removing enum values | `breaking` | `high` |
-| Field becoming required | `breaking` | `high` |
-| Adding an optional field | `non-breaking` | `medium` |
-| Adding a field with a default value | `non-breaking` | `medium` |
-| Widening a type (`integer` → `number`) | `non-breaking` | `medium` |
-| Adding enum values | `non-breaking` | `medium` |
-| Relaxing constraints | `non-breaking` | `medium` |
-| Adding a new tool | `non-breaking` | `low` |
-| Deprecating a field | `non-breaking` | `medium` |
-| Documentation-only changes | `patch` | `low` |
-| Default value changes | `patch` | `low` |
+| Change                                         | Classification | Severity |
+| ---------------------------------------------- | -------------- | -------- |
+| Removing a tool                                | `breaking`     | `high`   |
+| Removing a required field                      | `breaking`     | `high`   |
+| Adding a required field (no default)           | `breaking`     | `high`   |
+| Renaming a field (without wrapper)             | `breaking`     | `high`   |
+| Narrowing a type (`string` → `integer`)        | `breaking`     | `high`   |
+| Tightening constraints (`minLength` increased) | `breaking`     | `high`   |
+| Removing enum values                           | `breaking`     | `high`   |
+| Field becoming required                        | `breaking`     | `high`   |
+| Adding an optional field                       | `non-breaking` | `medium` |
+| Adding a field with a default value            | `non-breaking` | `medium` |
+| Widening a type (`integer` → `number`)         | `non-breaking` | `medium` |
+| Adding enum values                             | `non-breaking` | `medium` |
+| Relaxing constraints                           | `non-breaking` | `medium` |
+| Adding a new tool                              | `non-breaking` | `low`    |
+| Deprecating a field                            | `non-breaking` | `medium` |
+| Documentation-only changes                     | `patch`        | `low`    |
+| Default value changes                          | `patch`        | `low`    |
 
 ## Acknowledging Breaking Changes
 

@@ -210,7 +210,7 @@ interface DeprecationAnnotation {
 // Check if a call uses deprecated fields
 function checkDeprecation(
   tools: Tool[],
-  call: { toolName: string; args: unknown }
+  call: { toolName: string; args: unknown },
 ): DeprecationWarning[];
 
 interface DeprecationWarning {
@@ -259,7 +259,7 @@ function toJson(changelog: ChangelogEntry): string;
 name: Schema Evolution Check
 on:
   pull_request:
-    paths: ['tools.snapshot.json', 'tools/*.json']
+    paths: ["tools.snapshot.json", "tools/*.json"]
 
 jobs:
   schema-check:
@@ -268,9 +268,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: reaatech/mcp-schema-evolution/ci@v1
         with:
-          base-snapshot: 'tools.snapshot.json'
+          base-snapshot: "tools.snapshot.json"
           fail-on-breaking: true
-          acknowledgment-file: '.schema-breaking-allowed'
+          acknowledgment-file: ".schema-breaking-allowed"
 ```
 
 **Acknowledgment File**:

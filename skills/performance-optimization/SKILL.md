@@ -31,7 +31,7 @@ describe('diff performance', () => {
     () => {
       diffToolSnapshots(toolsV1, toolsV2);
     },
-    { time: 1000 }
+    { time: 1000 },
   );
 });
 ```

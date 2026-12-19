@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { fileURLToPath } from 'node:url';
 import { formatReport, validateSnapshot } from './validate.js';
 
 interface ParsedArgs {
@@ -82,9 +81,4 @@ export function main(argv: string[] = process.argv.slice(2)): void {
 
   console.log(report);
   process.exit(result.ok ? 0 : 1);
-}
-
-const modulePath = fileURLToPath(import.meta.url);
-if (process.argv[1] === modulePath) {
-  main();
 }

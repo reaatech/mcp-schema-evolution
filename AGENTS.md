@@ -8,7 +8,7 @@ This document provides guidelines for AI agents (including Claude, GitHub Copilo
 
 **Project**: mcp-schema-evolution  
 **GitHub User**: reaatech  
-**Tech Stack**: TypeScript 5.x, pnpm, Vitest, ESLint, Prettier  
+**Tech Stack**: TypeScript 7, pnpm 12, Vitest 5, Biome 2
 **Architecture**: Modular monorepo with plugin system  
 **Target**: Enterprise-grade, production-ready library
 
@@ -126,8 +126,8 @@ Each skill includes:
 AI agents should ensure code passes:
 
 1. **TypeScript Compilation**: No type errors
-2. **ESLint**: No linting violations
-3. **Prettier**: Proper code formatting
+2. **Biome**: No linting violations
+3. **Biome**: Proper code formatting
 4. **Vitest**: All tests passing
 5. **Performance Benchmarks**: Within acceptable ranges
 

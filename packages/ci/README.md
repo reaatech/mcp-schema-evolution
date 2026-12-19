@@ -36,14 +36,14 @@ npx mcp-evolution-ci --base snapshots/base.json --head snapshots/head.json --for
 ### Programmatic API
 
 ```typescript
-import { validateSnapshot, formatReport } from "@reaatech/mcp-schema-evolution-ci";
+import { validateSnapshot, formatReport } from '@reaatech/mcp-schema-evolution-ci';
 
 const result = validateSnapshot({
-  baseSnapshot: "snapshots/base.json",
-  headSnapshot: "snapshots/head.json",
+  baseSnapshot: 'snapshots/base.json',
+  headSnapshot: 'snapshots/head.json',
   policy: {
     failOnBreaking: true,
-    acknowledgmentFile: ".schema-breaking-allowed",
+    acknowledgmentFile: '.schema-breaking-allowed',
   },
 });
 
@@ -56,7 +56,7 @@ if (result.ok) {
 }
 
 // Generate a PR comment
-const markdown = formatReport(result, { format: "github-markdown" });
+const markdown = formatReport(result, { format: 'github-markdown' });
 ```
 
 ## API Reference
@@ -67,19 +67,19 @@ Compares a head snapshot against a base snapshot and returns a full validation r
 
 ```typescript
 function validateSnapshot(options: {
-  baseSnapshot: string;    // file path to base (old) snapshot
-  headSnapshot: string;    // file path to head (new) snapshot
+  baseSnapshot: string; // file path to base (old) snapshot
+  headSnapshot: string; // file path to head (new) snapshot
   policy?: ValidationPolicy;
-}): ValidationResult
+}): ValidationResult;
 ```
 
 **Parameters:**
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `baseSnapshot` | `string` | Yes | Path to the base snapshot JSON file (e.g. from `main`) |
-| `headSnapshot` | `string` | Yes | Path to the head snapshot JSON file (e.g. from the PR branch) |
-| `policy` | `ValidationPolicy` | No | Validation policy configuration |
+| Parameter      | Type               | Required | Description                                                   |
+| -------------- | ------------------ | -------- | ------------------------------------------------------------- |
+| `baseSnapshot` | `string`           | Yes      | Path to the base snapshot JSON file (e.g. from `main`)        |
+| `headSnapshot` | `string`           | Yes      | Path to the head snapshot JSON file (e.g. from the PR branch) |
+| `policy`       | `ValidationPolicy` | No       | Validation policy configuration                               |
 
 ### `formatReport(result, options?): string`
 
@@ -88,16 +88,16 @@ Formats a `ValidationResult` into a human-readable report string.
 ```typescript
 function formatReport(
   result: ValidationResult,
-  options?: { format: "github-markdown" | "text" }
-): string
+  options?: { format: 'github-markdown' | 'text' },
+): string;
 ```
 
 **Format options:**
 
-| Format | Description |
-|--------|-------------|
+| Format                      | Description                                                             |
+| --------------------------- | ----------------------------------------------------------------------- |
 | `github-markdown` (default) | Full markdown report with badges, metrics table, and per-change details |
-| `text` | Single-line pass/fail summary |
+| `text`                      | Single-line pass/fail summary                                           |
 
 ### Types
 
@@ -105,35 +105,35 @@ function formatReport(
 
 ```typescript
 interface ValidationPolicy {
-  failOnBreaking?: boolean;       // default: true
-  acknowledgmentFile?: string;    // path to acknowledgment file
+  failOnBreaking?: boolean; // default: true
+  acknowledgmentFile?: string; // path to acknowledgment file
 }
 ```
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `failOnBreaking` | `boolean` | `true` | If `false`, breaking changes are reported but never cause failure |
-| `acknowledgmentFile` | `string` | `undefined` | Path to the acknowledgment file (e.g. `.schema-breaking-allowed`) |
+| Property             | Type      | Default     | Description                                                       |
+| -------------------- | --------- | ----------- | ----------------------------------------------------------------- |
+| `failOnBreaking`     | `boolean` | `true`      | If `false`, breaking changes are reported but never cause failure |
+| `acknowledgmentFile` | `string`  | `undefined` | Path to the acknowledgment file (e.g. `.schema-breaking-allowed`) |
 
 #### `ValidationResult`
 
 ```typescript
 interface ValidationResult {
-  ok: boolean;                // true if validation passed
-  changes: SchemaChange[];    // all detected changes
-  breakingCount: number;      // total number of breaking changes (before acknowledgment)
-  acknowledged: boolean;      // true if an acknowledgment file was found and non-empty
-  error?: EvolutionError;     // present only on load or diff errors
+  ok: boolean; // true if validation passed
+  changes: SchemaChange[]; // all detected changes
+  breakingCount: number; // total number of breaking changes (before acknowledgment)
+  acknowledged: boolean; // true if an acknowledgment file was found and non-empty
+  error?: EvolutionError; // present only on load or diff errors
 }
 ```
 
-| Field | Description |
-|-------|-------------|
-| `ok` | `true` when no unacknowledged breaking changes (or `failOnBreaking` is `false`) |
-| `changes` | All changes detected by the diff engine (empty on error) |
-| `breakingCount` | Raw count of breaking changes before subtracting acknowledgments |
-| `acknowledged` | Whether an acknowledgment file with entries was found |
-| `error` | Present only when snapshot loading or diffing fails |
+| Field           | Description                                                                     |
+| --------------- | ------------------------------------------------------------------------------- |
+| `ok`            | `true` when no unacknowledged breaking changes (or `failOnBreaking` is `false`) |
+| `changes`       | All changes detected by the diff engine (empty on error)                        |
+| `breakingCount` | Raw count of breaking changes before subtracting acknowledgments                |
+| `acknowledged`  | Whether an acknowledgment file with entries was found                           |
+| `error`         | Present only when snapshot loading or diffing fails                             |
 
 ## Acknowledgment File
 
@@ -196,7 +196,7 @@ jobs:
 
       - name: Run schema validation
         run: |
-          node packages/ci/dist/bin.js \
+          node packages/ci/dist/cli.js \
             --base snapshots/base.snapshot.json \
             --head snapshots/head.snapshot.json \
             --format github-markdown > report.md
@@ -217,18 +217,18 @@ jobs:
 For programmatic integration with acknowledgment support:
 
 ```typescript
-import { validateSnapshot, formatReport } from "@reaatech/mcp-schema-evolution-ci";
+import { validateSnapshot, formatReport } from '@reaatech/mcp-schema-evolution-ci';
 
 const result = validateSnapshot({
-  baseSnapshot: process.env.BASE_SNAPSHOT ?? "snapshots/base.json",
-  headSnapshot: process.env.HEAD_SNAPSHOT ?? "snapshots/head.json",
+  baseSnapshot: process.env.BASE_SNAPSHOT ?? 'snapshots/base.json',
+  headSnapshot: process.env.HEAD_SNAPSHOT ?? 'snapshots/head.json',
   policy: {
     failOnBreaking: true,
-    acknowledgmentFile: ".schema-breaking-allowed",
+    acknowledgmentFile: '.schema-breaking-allowed',
   },
 });
 
-const report = formatReport(result, { format: "github-markdown" });
+const report = formatReport(result, { format: 'github-markdown' });
 // Post report to PR via GitHub API
 ```
 
@@ -238,18 +238,18 @@ const report = formatReport(result, { format: "github-markdown" });
 mcp-evolution-ci --base <path> --head <path> [--format <format>]
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--base <path>` | Yes | Path to the base tool snapshot JSON |
-| `--head <path>` | Yes | Path to the head tool snapshot JSON |
-| `--format <format>` | No | `text` (default) or `github-markdown` |
+| Argument            | Required | Description                           |
+| ------------------- | -------- | ------------------------------------- |
+| `--base <path>`     | Yes      | Path to the base tool snapshot JSON   |
+| `--head <path>`     | Yes      | Path to the head tool snapshot JSON   |
+| `--format <format>` | No       | `text` (default) or `github-markdown` |
 
 **Exit codes:**
 
-| Code | Meaning |
-|------|---------|
-| `0` | Validation passed (no unacknowledged breaking changes) |
-| `1` | Validation failed or missing required arguments |
+| Code | Meaning                                                |
+| ---- | ------------------------------------------------------ |
+| `0`  | Validation passed (no unacknowledged breaking changes) |
+| `1`  | Validation failed or missing required arguments        |
 
 **Example:**
 

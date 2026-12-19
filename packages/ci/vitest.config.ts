@@ -5,6 +5,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     passWithNoTests: true,
+    exclude: ['dist/**', 'node_modules/**'],
     coverage: {
       thresholds: {
         lines: 79,

@@ -69,6 +69,7 @@ Examples of unacceptable behavior:
    ```
 
 4. Set up pre-commit hooks:
+
    ```bash
    pnpm prepare
    ```
@@ -209,6 +210,7 @@ Unsure where to begin contributing? You can start by looking through these issue
 2. **Comment on the issue** to let others know you're working on it
 3. **Create a fork** of the repository
 4. **Create a branch** for your work:
+
    ```bash
    git checkout -b feat/your-feature-name
    ```
@@ -230,8 +232,8 @@ Unsure where to begin contributing? You can start by looking through these issue
 
 ### Code Style
 
-- Use **Prettier** for code formatting
-- Use **ESLint** for code quality
+- Use **Biome** for code formatting
+- Use **Biome** for code quality
 - Follow **conventional commits** for commit messages
 - Keep lines under **100 characters** when possible
 - Use **meaningful variable names**
@@ -357,7 +359,7 @@ describe('SchemaDiffer', () => {
           type: 'non-breaking',
           category: 'FIELD_ADDED',
           path: 'email',
-        })
+        }),
       );
     });
 
@@ -375,7 +377,7 @@ describe('SchemaDiffer', () => {
           type: 'breaking',
           category: 'FIELD_REMOVED',
           path: 'email',
-        })
+        }),
       );
     });
   });
@@ -409,7 +411,7 @@ pnpm test --testNamePattern="should detect"
 2. **Add tests** for new functionality
 3. **Ensure all tests pass**
 4. **Run linter** and fix any issues
-5. **Format code** with Prettier
+5. **Format code** with Biome
 6. **Update CHANGELOG.md** with your changes
 
 ### PR Title and Description
