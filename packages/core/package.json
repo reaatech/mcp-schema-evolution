@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/mcp-schema-evolution",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Schema diffing, wrapper generation, deprecation, and changelog",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
